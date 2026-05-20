@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>情绪急救箱 - 跳跳陪你</title>
+    <style>
+        :root {
+            --main: #6C5CE7;
+            --main-light: #A29BFE;
+            --accent: #FD79A8;
+            --accent2: #FDCB6E;
+            --bg: #F0F3F8;
+            --card: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(180deg, #E0C3FC 0%, #8EC5FC 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        .phone {
+            background: var(--card);
+            border-radius: 28px;
+            max-width: 520px;
+            width: 100%;
+            height: 90vh;
+            max-height: 850px;
+            box-shadow: 0 25px 80px rgba(108, 92, 231, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--main) 0%, var(--main-light) 100%);
+            padding: 18px 20px 14px;
+            text-align: center;
+            color: white;
+            flex-shrink: 0;
+        }
+        .avatar-wrap {
+            width: 64px; height: 64px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 34px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: bounce 2s infinite;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .title { font-size: 20px; font-weight: 800; letter-spacing: 1px; }
+        .subtitle { font-size: 13px; opacity: 0.9; margin-top: 2px; }
+        .chat-wrap {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg);
+            scroll-behavior: smooth;
+        }
+        .msg { margin-bottom: 14px; display: flex; animation: popIn 0.35s ease; }
+        .msg.ai { justify-content: flex-start; }
+        .msg.user { justify-content: flex-end; }
+        .bubble {
+            max-width: 82%;
+            padding: 12px 14px;
+            border-radius: 18px;
+            font-size: 15.5px;
+            line-height: 1.65;
+            word-break: break-word;
+        }
+        .msg.ai .bubble {
+            background: white;
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        .msg.user .bubble {
+            background: linear-gradient(135deg, var(--main) 0%, var(--main-light) 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .typing .bubble::after {
+            content: '...';
+            animation: typing 1.2s infinite;
+        }
+        @keyframes typing {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: translateY(12px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .choices {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+            padding: 0 4px;
+        }
+        .choice-btn {
+            background: white;
+            border: 2px solid var(--main-light);
+            color: var(--main);
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-family: inherit;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .choice-btn:hover, .choice-btn:active {
+            background: var(--main);
+            color: white;
+            border-color: var(--main);
+            transform: translateX(4px);
+        }
+        .tool-card {
+            background: linear-gradient(135deg, #FFF9C4 0%, #FFF59D 100%);
+            border: 2px solid var(--accent2);
+            border-radius: 16px;
+            padding: 14px;
+            margin: 10px 0;
+        }
+        .tool-title { font-weight: 800; color: #5D4037; margin-bottom: 6px; font-size: 15px; }
+        .tool-body { color: #5D4037; font-size: 14.5px; line-height: 1.8; }
+        .badge-card {
+            text-align: center;
+            padding: 18px;
+            background: linear-gradient(135deg, #FFECD2 0%, #FCB69F 100%);
+            border-radius: 18px;
+            margin: 12px 0;
+            animation: badgePop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid rgba(255,255,255,0.6);
+        }
+        @keyframes badgePop {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .badge-emoji { font-size: 52px; display: block; margin-bottom: 6px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .badge-name { font-size: 17px; font-weight: 800; color: #6D4C41; }
+        .badge-hint { font-size: 12px; color: #8D6E63; margin-top: 4px; }
+        .badge-download {
+            margin-top: 10px;
+            background: white;
+            color: #E17055;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .input-bar {
+            padding: 10px 14px 14px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .input-bar input {
+            flex: 1;
+            padding: 12px 14px;
+            border: 2px solid #E0E0E0;
+            border-radius: 20px;
+            font-size: 15px;
+            outline: none;
+            font-family: inherit;
+            background: #FAFAFA;
+        }
+        .input-bar input:focus { border-color: var(--main-light); background: white; }
+        .send-btn {
+            background: linear-gradient(135deg, var(--main) 0%, var(--main-light) 100%);
+            color: white;
+            border: none;
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(108, 92, 231, 0.3);
+        }
+        .breath-box {
+            text-align: center;
+            padding: 16px;
+        }
+        .breath-circle {
+            width: 80px; height: 80px;
+            background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 100%);
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            animation: breathe 5s ease-in-out infinite;
+            box-shadow: 0 8px 24px rgba(255, 154, 158, 0.35);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.6); }
+        }
+        .err-toast {
+            position: absolute; bottom: 70px; left: 50%; transform: translateX(-50%);
+            background: rgba(0,0,0,0.7); color: white; padding: 8px 16px;
+            border-radius: 20px; font-size: 13px; pointer-events: none;
+            opacity: 0; transition: opacity 0.3s; z-index: 100;
+        }
+        .err-toast.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="header">
+            <div class="avatar-wrap">🐰</div>
+            <div class="title">情绪急救箱</div>
+            <div class="subtitle">跳跳陪你 · 把心里的小疙瘩揉平</div>
+        </div>
+        <div class="chat-wrap" id="chatArea"></div>
+        <div class="choices" id="choicesArea"></div>
+        <div class="input-bar">
+            <input type="text" id="userInput" placeholder="跟我说说发生了什么..." autocomplete="off">
+            <button class="send-btn" id="sendBtn">➤</button>
+        </div>
+        <div class="err-toast" id="toast"></div>
+    </div>
+    <canvas id="badgeCanvas" width="400" height="400" style="display:none;"></canvas>
+<script>
+
+(function() {
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const chatArea = $('chatArea'), choicesArea = $('choicesArea'), userInput = $('userInput'), toast = $('toast');
+    let currentScene = 'home', ventingCount = 0;
+
+    function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    function scrollToBottom() {
+        chatArea.scrollTop = chatArea.scrollHeight;
+    }
+
+    function aiSay(text, isHtml, delay) {
+        delay = delay || 600;
+        const wrap = document.createElement('div');
+        wrap.className = 'msg ai typing';
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        wrap.appendChild(bubble);
+        chatArea.appendChild(wrap);
+        scrollToBottom();
+        setTimeout(function() {
+            wrap.classList.remove('typing');
+            bubble.innerHTML = isHtml ? text : escapeHtml(text);
+            scrollToBottom();
+        }, delay);
+    }
+
+    function userSay(text) {
+        const wrap = document.createElement('div');
+        wrap.className = 'msg user';
+        wrap.innerHTML = '<div class="bubble">' + escapeHtml(text) + '</div>';
+        chatArea.appendChild(wrap);
+        scrollToBottom();
+    }
+
+    function escapeHtml(t) {
+        return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function clearChoices() {
+        choicesArea.innerHTML = '';
+    }
+
+    function stripEmoji(txt) {
+        return txt.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]|\uFE0F|\u20E3|[\u2600-\u27BF]|[\u1F1E0-\u1F1FF]|[0-9]\uFE0F\u20E3/g, '').trim();
+    }
+
+    function showBtns(list) {
+        clearChoices();
+        list.forEach(function(item) {
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.innerHTML = item.txt;
+            btn.onclick = function() {
+                try {
+                    var logText = item.log || stripEmoji(item.txt);
+                    if (logText && logText.length > 0) userSay(logText);
+                    item.fn();
+                } catch(e) { showToast('按钮出错啦，刷新试试'); console.error(e); }
+            };
+            choicesArea.appendChild(btn);
+        });
+    }
+
+    // ==================== 勋章Canvas ====================
+    function drawBadge(emoji, title, subtitle) {
+        const cvs = $('badgeCanvas');
+        const ctx = cvs.getContext('2d');
+        const w = 400, h = 400;
+        cvs.width = w; cvs.height = h;
+        const grd = ctx.createLinearGradient(0, 0, w, h);
+        grd.addColorStop(0, '#FFECD2');
+        grd.addColorStop(1, '#FCB69F');
+        ctx.fillStyle = grd;
+        ctx.fillRect(0, 0, w, h);
+        ctx.beginPath();
+        ctx.arc(w/2, h/2, 160, 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(w/2, h/2, 140, 0, Math.PI*2);
+        ctx.lineWidth = 12;
+        ctx.strokeStyle = '#FFD54F';
+        ctx.stroke();
+        ctx.fillStyle = '#FFF8E1';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(w/2, h/2, 120, 0, Math.PI*2);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#FFCA28';
+        ctx.stroke();
+        function drawStar(x,y,r) {
+            ctx.beginPath();
+            for(var i=0;i<5;i++){
+                ctx.lineTo(x+Math.cos((18+i*72)/180*Math.PI)*r, y-Math.sin((18+i*72)/180*Math.PI)*r);
+                ctx.lineTo(x+Math.cos((54+i*72)/180*Math.PI)*r/2, y-Math.sin((54+i*72)/180*Math.PI)*r/2);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#FFD54F';
+            ctx.fill();
+        }
+        drawStar(60, 80, 20); drawStar(340, 80, 18); drawStar(80, 320, 16); drawStar(330, 310, 20);
+        ctx.font = '140px serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(emoji, w/2, h/2 - 10);
+        ctx.font = 'bold 38px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#5D4037';
+        ctx.fillText(title, w/2, h/2 + 110);
+        ctx.font = '24px "PingFang SC", "Microsoft YaHei", sans-serif';
+        ctx.fillStyle = '#8D6E63';
+        ctx.fillText(subtitle, w/2, h/2 + 155);
+        return cvs.toDataURL('image/png');
+    }
+
+    function awardBadge(emoji, name, subtitle) {
+        var imgUrl = drawBadge(emoji, name, subtitle || '全国青少年安全与应急科普创新大赛');
+        var id = 'badge_' + Date.now();
+        var html = '<div class="badge-card" id="' + id + '"><span class="badge-emoji">' + emoji + '</span><div class="badge-name">获得勋章：' + name + '</div><div class="badge-hint">点击按钮保存图片，可以分享给爸爸妈妈看哦</div><button class="badge-download" onclick="window.downloadBadge(\'' + imgUrl + '\', \'' + name + '\')">📥 保存勋章图片</button></div>';
+        aiSay(html, true, 400);
+    }
+
+    window.downloadBadge = function(dataUrl, name) {
+        var a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = '勋章_' + name + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('勋章已保存到下载文件夹！');
+    };
+
+    // ==================== 通用工具 ====================
+    function doBreath() {
+        currentScene = 'breath';
+        clearChoices();
+        aiSay('来，看着这个气球，跟我一起~', false, 400);
+        setTimeout(function() {
+            var html = '<div class="breath-box"><div class="breath-circle">🎈</div><div style="color:#666;font-size:15px;margin-top:8px;">吸气 —— 吹大 —— 呼气 —— 咻~放掉</div></div>';
+            aiSay(html, true, 200);
+            aiSay('肚子软一点了吗？', false, 3500);
+            showBtns([
+                { txt: '✅ 好多了，谢谢你', fn: function() { userSay('好多了，谢谢你'); aiSay('太好啦！我陪你继续~'); backToHomeSoft(); } },
+                { txt: '🔄 再来三次', fn: doBreath },
+                { txt: '🏠 先回主页', fn: goHome }
+            ]);
+        }, 800);
+    }
+
+    function doCheer() {
+        aiSay('你已经超级勇敢啦！不管发生什么，我都在。', false, 400);
+        aiSay('还想聊聊吗？或者我们深呼吸三次？', false, 900);
+        showBtns([
+            { txt: '🎈 深呼吸', fn: doBreath },
+            { txt: '🏠 回主页', fn: goHome }
+        ]);
+    }
+
+    // 修复4：从工具/场景返回时，不再重播完整开场白，而是柔和过渡
+    function backToHomeSoft() {
+        currentScene = 'home';
+        ventingCount = 0;
+        clearChoices();
+        aiSay('还想聊聊别的吗？点下面告诉我~', false, 600);
+        showBtns([
+            { txt: '😤 有人弄坏我东西还说"开玩笑"', fn: enterSceneA },
+            { txt: '🍬 放学遇到陌生人给我糖', fn: enterSceneB },
+            { txt: '🌧️ 下大雨回不了家', fn: enterSceneC },
+            { txt: '🎈 陪我深呼吸', fn: doBreath }
+        ]);
+    }
+
+    // ==================== 危机干预兜底 ====================
+    function isCrisis(text) {
+        return ['想死','自杀','不想活','打死我','杀了我','活着没意思','不想上学','没人爱我','想跳楼','不想做人'].some(function(w){ return text.indexOf(w) !== -1; });
+    }
+
+    function handleCrisis() {
+        currentScene = 'crisis';
+        clearChoices();
+        aiSay('我听到你这么说，心里咯噔一下。', false, 400);
+        aiSay('不管发生什么，你都不是一个人。你的生命很珍贵，有很多人爱你。', false, 1000);
+        aiSay('现在请你马上找身边最信任的大人——爸爸、妈妈、老师，告诉他们你的感受。', false, 1800);
+        var tool = '<div class="tool-card"><div class="tool-title">🆘 紧急求助方式</div><div class="tool-body">① 立刻找身边的大人：爸爸、妈妈、老师、保安叔叔<br>② 拨打 12355 青少年服务热线<br>③ 如果你现在一个人，大声喊出来，让邻居听到</div></div>';
+        aiSay(tool, true, 2400);
+        showBtns([
+            { txt: '👨‍👩‍👧 我现在就去找爸爸妈妈', fn: function() { userSay('我现在就去找爸爸妈妈'); aiSay('太好了，这就对了！抱抱你，你很勇敢！'); backToHomeSoft(); } },
+            { txt: '🎈 我想先深呼吸冷静一下', fn: doBreath },
+            { txt: '🏠 返回主页', fn: goHome }
+        ]);
+    }
+
+    // ==================== 情绪垃圾桶（多轮不重复）====================
+    function doVenting(text) {
+        currentScene = 'venting';
+        clearChoices();
+        ventingCount++;
+
+        if (ventingCount === 1) {
+            aiSay('谢谢你愿意跟我说这些，我听着呢。', false, 400);
+            aiSay('有时候把心里的话倒出来，就像把书包里的石头倒掉一样，会轻很多。', false, 1000);
+            aiSay('你现在感觉好一点了吗？', false, 1800);
+        } else if (ventingCount === 2) {
+            aiSay('嗯，我听到了。你愿意多说一点吗？', false, 400);
+            aiSay('是学校里的事，还是外面遇到麻烦了？或者…是家里的事？', false, 1000);
+        } else {
+            aiSay('我懂，有时候就是需要一个人听着。', false, 400);
+            aiSay('要不我们先深呼吸三次？把心里的气球慢慢放掉？', false, 1000);
+        }
+
+        showBtns([
+            { txt: '😤 我还是很生气', fn: function() { userSay('我还是很生气'); aiSay('生气太正常了！换我，我尾巴都气直了！'); enterSceneA(); } },
+            { txt: '😢 我还是很难过', fn: function() { userSay('我还是很难过'); aiSay('想哭就哭，我陪着你。哭完了，我们一起想办法。'); enterSceneA(); } },
+            { txt: '🎈 陪我深呼吸', fn: doBreath },
+            { txt: '🏠 返回主页', fn: function() { ventingCount = 0; goHome(); } }
+        ]);
+    }
+
+    // ==================== 情绪识别 ====================
+    var emotionMap = {
+        angry: ['气','怒','火','恨','讨厌','烦','不爽','委屈','欺负','弄坏','撕','赔','摔','骂','打','推','抢','霸道','凭什么','道歉'],
+        sad: ['哭','难过','伤心','委屈','疼','想哭','泪','伤心','心碎','郁闷'],
+        scared: ['怕','吓','慌','恐怖','担心','不敢','逃','跑','救命','发抖','冷汗','坏人','拐','妈妈打我','爸爸打我','揍','死','杀','跳楼'],
+        confused: ['不知道','怎么办','懵','乱','急','咋办','迷茫','无助'],
+        want: ['想吃','糖','馋','要','去','跟我走','上车','玩具','礼物'],
+        wait: ['等','家长','妈妈','爸爸','接','没人','没伞','困','留校'],
+        run: ['走','跑','冲','自己回','淋雨','蹚水','跳','游']
+    };
+
+    function detectEmotion(text) {
+        for (var emo in emotionMap) {
+            if (emotionMap[emo].some(function(w){ return text.indexOf(w) !== -1; })) return emo;
+        }
+        return null;
+    }
+
+    function detectScene(text) {
+        if (['弄坏','撕','开玩笑','赔','画','笔','本','玩具','推','骂','打','抢','霸道'].some(function(w){ return text.indexOf(w)!==-1; })) return 'A';
+        if (['陌生人','糖','搭讪','跟我走','上车','不认识','阿姨','叔叔','拐','骗'].some(function(w){ return text.indexOf(w)!==-1; })) return 'B';
+        if (['雨','水','积水','淹','回不了家','接','淋','湿','伞','雷电','放学'].some(function(w){ return text.indexOf(w)!==-1; })) return 'C';
+        return null;
+    }
+
+    // ==================== 场景延续检测（关键修复）====================
+    function isSceneAContinuation(text) {
+        // 如果包含场景A核心延续词，且不含明显的新话题信号（妈妈、家、死等）
+        var hasA = ['魔法','话','说','练','骂','出气','讨厌','画','怪兽','图','纸条','写','信','字','好多了','生气','撕','赔','道歉','同学','他','她'].some(function(w){ return text.indexOf(w)!==-1; });
+        var hasNewTopic = ['妈妈','爸爸','家','死','自杀','不想活','老师','陌生人','糖','雨','伞'].some(function(w){ return text.indexOf(w)!==-1; });
+        return hasA && !hasNewTopic;
+    }
+    function isSceneBContinuation(text) {
+        var hasB = ['糖','想吃','馋','不认识','拒绝','不去','回家','陌生人','阿姨','叔叔'].some(function(w){ return text.indexOf(w)!==-1; });
+        var hasNewTopic = ['妈妈','爸爸','家','死','自杀','不想活','老师','弄坏','撕','画','雨','伞'].some(function(w){ return text.indexOf(w)!==-1; });
+        return hasB && !hasNewTopic;
+    }
+    function isSceneCContinuation(text) {
+        var hasC = ['等','家长','妈妈','爸爸','接','走','跑','冲','自己回','淋','怕','吓','慌','雨','水','伞'].some(function(w){ return text.indexOf(w)!==-1; });
+        var hasNewTopic = ['死','自杀','不想活','老师','弄坏','撕','陌生人','糖'].some(function(w){ return text.indexOf(w)!==-1; });
+        return hasC && !hasNewTopic;
+    }
+
+    // ==================== 核心输入处理（修复：自由输入不再锁死场景）====================
+    function handleInput(text) {
+        var t = text.trim();
+        if (!t) return;
+        userSay(t);
+        userInput.value = '';
+        var low = t.toLowerCase();
+        var emo = detectEmotion(low);
+        var scene = detectScene(low);
+
+        // 通用指令
+        if (low.indexOf('深呼吸')!==-1 || low.indexOf('气球')!==-1) { doBreath(); return; }
+        if (low.indexOf('打气')!==-1 || low.indexOf('加油')!==-1 || low.indexOf('鼓励')!==-1) { doCheer(); return; }
+        if (low.indexOf('主页')!==-1 || low.indexOf('首页')!==-1 || low.indexOf('返回')!==-1) { ventingCount = 0; goHome(); return; }
+
+        // 修复5：极端情绪优先拦截
+        if (isCrisis(low)) { handleCrisis(); return; }
+
+        // 修复1+2关键：自由输入时，如果当前在场景中，先检测是否在说新话题
+        if (currentScene === 'sceneA' && isSceneAContinuation(t)) {
+            handleSceneA(t, emo); return;
+        }
+        if (currentScene === 'sceneB' && isSceneBContinuation(t)) {
+            handleSceneB(t, emo); return;
+        }
+        if (currentScene === 'sceneC' && isSceneCContinuation(t)) {
+            handleSceneC(t, emo); return;
+        }
+        if (currentScene === 'venting') {
+            // venting状态下，如果有明确场景信号，跳转；否则继续venting
+            if (scene === 'A') { ventingCount = 0; setTimeout(enterSceneA, 400); return; }
+            if (scene === 'B') { ventingCount = 0; setTimeout(enterSceneB, 400); return; }
+            if (scene === 'C') { ventingCount = 0; setTimeout(enterSceneC, 400); return; }
+            if (emo === 'angry') { aiSay('听起来你还在生气呢…是不是有人弄坏了你的东西，或者欺负你了？', false, 400); setTimeout(function(){ ventingCount=0; enterSceneA(); }, 1000); return; }
+            if (emo === 'scared') { aiSay('是不是遇到什么让你害怕的事了？是外面有陌生人，还是天气不好？', false, 400); showBtns([{txt:'🍬 遇到陌生人给我糖',fn:enterSceneB},{txt:'🌧️ 下大雨回不了家',fn:enterSceneC},{txt:'🎈 先陪我深呼吸',fn:doBreath}]); return; }
+            if (emo === 'sad') { aiSay('抱抱你…是有人让你委屈了吗？', false, 400); setTimeout(function(){ ventingCount=0; enterSceneA(); }, 1000); return; }
+            doVenting(t); return;
+        }
+        if (currentScene === 'breath') { aiSay('呼吸完感觉怎么样？', false, 400); backToHomeSoft(); return; }
+        if (currentScene === 'crisis') { aiSay('如果你现在感觉好一点了，我们可以聊聊别的，或者深呼吸。', false, 400); backToHomeSoft(); return; }
+
+        // 全局分析（视为新话题）
+        if (scene === 'A') { ventingCount = 0; setTimeout(enterSceneA, 400); return; }
+        if (scene === 'B') { ventingCount = 0; setTimeout(enterSceneB, 400); return; }
+        if (scene === 'C') { ventingCount = 0; setTimeout(enterSceneC, 400); return; }
+
+        if (emo === 'angry') {
+            aiSay('哇，听起来你现在火气很大呀！', false, 400);
+            aiSay('是有人弄坏了你的东西，还是有人欺负你了？', false, 900);
+            showBtns([
+                { txt: '😤 有人弄坏我东西还说开玩笑', fn: enterSceneA },
+                { txt: '🎈 先陪我深呼吸', fn: doBreath },
+                { txt: '🏠 回主页', fn: goHome }
+            ]);
+            return;
+        }
+        if (emo === 'scared') {
+            aiSay('哎呀，是不是遇到不认识的人了？还是外面雨太大？', false, 400);
+            showBtns([
+                { txt: '🍬 遇到陌生人给我糖', fn: enterSceneB },
+                { txt: '🌧️ 下大雨回不了家', fn: enterSceneC },
+                { txt: '🎈 先深呼吸', fn: doBreath }
+            ]);
+            return;
+        }
+        if (emo === 'sad') {
+            aiSay('抱抱你。想哭就哭，我陪着你。', false, 400);
+            aiSay('是学校里的事，还是外面遇到麻烦了？', false, 900);
+            showBtns([
+                { txt: '😤 有人弄坏我东西', fn: enterSceneA },
+                { txt: '🏠 回主页', fn: goHome },
+                { txt: '🎈 深呼吸', fn: doBreath }
+            ]);
+            return;
+        }
+
+        if (t.length > 5) { doVenting(t); return; }
+
+        aiSay('嗯…这个我还没遇到过呢，但我陪你！', false, 400);
+        aiSay('你遇到的是下面哪种情况？点按钮告诉我吧~', false, 900);
+        showBtns([
+            { txt: '😤 有人弄坏我东西还说开玩笑', fn: enterSceneA },
+            { txt: '🍬 放学遇到陌生人给我糖', fn: enterSceneB },
+            { txt: '🌧️ 下大雨回不了家', fn: enterSceneC },
+            { txt: '🎈 陪我深呼吸', fn: doBreath }
+        ]);
+    }
+
+    // ==================== 场景A：东西被弄坏 ====================
+    function enterSceneA() {
+        currentScene = 'sceneA';
+        clearChoices();
+        aiSay('他撕了你的画，还笑着说"开玩笑嘛"…', false, 400);
+        aiSay('你是不是拳头硬了，但又不敢挥出去？', false, 900);
+        showBtns([
+            { txt: '😤 对，我快气炸了', fn: sceneA_angry },
+            { txt: '😢 我想哭，但不敢', fn: sceneA_sad },
+            { txt: '🤷 我不知道怎么办', fn: sceneA_confused }
+        ]);
+    }
+    function sceneA_angry() {
+        aiSay('太正常了！换我，我尾巴都气直了，耳朵都耷拉下来了！', false, 400);
+        aiSay('不过我们先不打架，打架你也疼，对吧？', false, 900);
+        aiSay('你想先骂两句出气，还是直接练一句"魔法话"？', false, 1400);
+        showBtns([
+            { txt: '😤 先骂两句', fn: sceneA_curse },
+            { txt: '🛡️ 练魔法话', fn: sceneA_magic }
+        ]);
+    }
+    function sceneA_sad() {
+        aiSay('想哭就哭呀，我上次尾巴被踩了，也躲在被窝里哭了呢。', false, 400);
+        aiSay('哭完了，我们再来想办法。', false, 900);
+        aiSay('你想画个"生气小怪兽"，还是写一张小纸条？', false, 1400);
+        showBtns([
+            { txt: '🎨 画生气小怪兽', fn: sceneA_draw },
+            { txt: '📝 写小纸条', fn: sceneA_note }
+        ]);
+    }
+    function sceneA_confused() {
+        aiSay('没关系，我陪你！', false, 400);
+        aiSay('这感觉像吞了一颗酸葡萄，吐不出来，又咽不下去，对吧？', false, 900);
+        aiSay('我们先深呼吸三次，把酸葡萄吹出去，好吗？', false, 1400);
+        showBtns([
+            { txt: '🎈 好，深呼吸', fn: doBreath },
+            { txt: '🛡️ 直接练魔法话', fn: sceneA_magic }
+        ]);
+    }
+    function sceneA_curse() {
+        aiSay('大坏蛋！讨厌鬼！', false, 400);
+        aiSay('（深呼吸）好了，骂完了，肚子还鼓吗？', false, 900);
+        showBtns([
+            { txt: '✅ 好多了', fn: function() { userSay('好多了'); aiSay('那我们再来练魔法话？'); sceneA_magic(); } },
+            { txt: '😤 还想骂', fn: function() { aiSay('那就再骂一句最狠的！然后深呼吸…'); sceneA_magic(); } }
+        ]);
+    }
+    function sceneA_magic() {
+        aiSay('跟我念，一遍比一遍大声：', false, 400);
+        // 修复3：语句改为"我觉得这个玩笑不好笑"
+        aiSay('"我觉得这个玩笑不好笑，请你赔我。"', false, 900);
+        var tool = '<div class="tool-card"><div class="tool-title">🛡️ 魔法话练习</div><div class="tool-body">第一遍，像小蚊子：我觉得这个玩笑不好笑…<br>第二遍，像小喇叭：我觉得这个玩笑不好笑！请你赔我！<br>第三遍，像小狮子：我觉得这个玩笑不好笑！请你赔我！</div></div>';
+        aiSay(tool, true, 1400);
+        aiSay('现在你的拳头里，藏着一句话啦。下次他再这样，你就亮出来。', false, 2200);
+        setTimeout(function() {
+            awardBadge('🛡️', '边界小卫士', '敢于表达自己的情绪和边界');
+            aiSay('你今天超勇敢！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 2800);
+    }
+    function sceneA_draw() {
+        aiSay('好主意！把坏情绪都画进去，画完给它取个搞笑的名字！', false, 400);
+        aiSay('比如"炸毛怪""喷火兽"，然后撕掉它！', false, 900);
+        setTimeout(function() {
+            awardBadge('🎨', '情绪小画家', '用画画释放心里的不开心');
+            aiSay('你愿意说出来，就已经很厉害了！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 1400);
+    }
+    function sceneA_note() {
+        aiSay('你可以写："你撕了我的画，我很生气。请你道歉。"', false, 400);
+        // 修复3
+        aiSay('或者简单点："我觉得这个玩笑不好笑。"', false, 900);
+        setTimeout(function() {
+            awardBadge('✍️', '勇气小信使', '用文字表达自己的感受');
+            aiSay('你愿意说出来，就已经很厉害了！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 1400);
+    }
+    function handleSceneA(text, emo) {
+        if (emo === 'angry' || ['骂','火','恨','打','推','欺负'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_angry(); }
+        else if (emo === 'sad' || ['哭','难过','委屈'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_sad(); }
+        else if (emo === 'confused' || ['不知道','怎么办'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_confused(); }
+        else if (['画','怪兽','图'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_draw(); }
+        else if (['纸条','写','信','字'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_note(); }
+        else if (['魔法','话','说','练'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_magic(); }
+        else if (['骂','出气','讨厌'].some(function(w){return text.indexOf(w)!==-1;})) { sceneA_curse(); }
+        else {
+            aiSay('我懂，这确实让人难受。', false, 400);
+            aiSay('你现在感觉又生气又委屈，这很正常。', false, 900);
+            aiSay('你想先骂两句出气，还是我们先练一句魔法话？', false, 1400);
+            showBtns([
+                { txt: '😤 先骂两句', fn: sceneA_curse },
+                { txt: '🛡️ 练魔法话', fn: sceneA_magic },
+                { txt: '🏠 返回主菜单', fn: goHome }
+            ]);
+        }
+    }
+
+    // ==================== 场景B：陌生人给糖 ====================
+    function enterSceneB() {
+        currentScene = 'sceneB';
+        clearChoices();
+        aiSay('糖看起来甜甜的，肚子有点打鼓，对吧？', false, 400);
+        aiSay('想吃糖很正常，但肚子打鼓是身体在提醒你：这个人我不认识呀。', false, 900);
+        showBtns([
+            { txt: '🍬 我有点想吃', fn: sceneB_want },
+            { txt: '😰 我有点害怕', fn: sceneB_scared },
+            { txt: '🤷 我不知道怎么办', fn: sceneB_confused }
+        ]);
+    }
+    function sceneB_want() {
+        aiSay('想吃糖太正常了！我上次看到棒棒糖，口水都流了呢。', false, 400);
+        aiSay('但陌生人的糖，我们像小盾牌一样挡回去，好吗？', false, 900);
+        aiSay('来，选一句"拒绝小盾牌"：', false, 1400);
+        var tool = '<div class="tool-card"><div class="tool-title">🚫 拒绝小盾牌</div><div class="tool-body">① "我不认识你，我不去。"<br>② "我爸爸就在前面，我喊他过来。"<br>③ "我不要糖，我要回家。"</div></div>';
+        aiSay(tool, true, 1800);
+        showBtns([
+            { txt: '1️⃣ 我不认识你', fn: function() { sceneB_practice('我不认识你，我不去！'); } },
+            { txt: '2️⃣ 爸爸在前面', fn: function() { sceneB_practice('我爸爸就在前面，我喊他过来！'); } },
+            { txt: '3️⃣ 我要回家', fn: function() { sceneB_practice('我不要糖，我要回家！'); } }
+        ]);
+    }
+    function sceneB_practice(sentence) {
+        aiSay('好！跟我念三遍，一遍比一遍大声：', false, 400);
+        aiSay('"' + sentence + '"', false, 800);
+        aiSay('"' + sentence + '"', false, 1200);
+        aiSay('"' + sentence + '"', false, 1600);
+        setTimeout(function() {
+            awardBadge('🚫', '拒绝小达人', '对陌生人勇敢说"不"');
+            aiSay('念完三遍，你的小盾牌就亮起来啦！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 2200);
+    }
+    function sceneB_scared() {
+        aiSay('害怕太对了！身体在保护你呢。', false, 400);
+        aiSay('我们现在做三件事，你跟着做：', false, 900);
+        aiSay('① 深呼吸三次', false, 1300);
+        aiSay('② 往人多的地方走', false, 1700);
+        aiSay('③ 大声喊："我不认识你！"', false, 2100);
+        var tool = '<div class="tool-card"><div class="tool-title">🏃 逃跑路线</div><div class="tool-body">立刻跑向最近的商店、保安亭，或者找戴红袖章的阿姨。<br>不要走小路，往人多的地方跑！</div></div>';
+        aiSay(tool, true, 2500);
+        setTimeout(function() {
+            awardBadge('🏃', '安全小猎豹', '遇到危险知道跑向安全的地方');
+            aiSay('你保护了自己，超级棒！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 3200);
+    }
+    function sceneB_confused() {
+        aiSay('没关系，先深呼吸三次，把紧张吹出去。', false, 400);
+        aiSay('然后记住：不认识的人给糖，一律说"我不要，谢谢"。', false, 900);
+        showBtns([
+            { txt: '🎈 好，深呼吸', fn: doBreath },
+            { txt: '🛡️ 练拒绝话术', fn: sceneB_want }
+        ]);
+    }
+    function handleSceneB(text, emo) {
+        if (['想吃','糖','馋','要'].some(function(w){return text.indexOf(w)!==-1;})) { sceneB_want(); }
+        else if (emo === 'scared' || ['怕','吓','慌'].some(function(w){return text.indexOf(w)!==-1;})) { sceneB_scared(); }
+        else if (emo === 'confused' || ['不知道','怎么办'].some(function(w){return text.indexOf(w)!==-1;})) { sceneB_confused(); }
+        else if (['不认识','拒绝','不去','回家'].some(function(w){return text.indexOf(w)!==-1;})) { sceneB_practice('我不要糖，我要回家！'); }
+        else {
+            aiSay('不认识的人给糖，肚子打鼓是正常的。', false, 400);
+            aiSay('你想先练一句拒绝小盾牌，还是我们先深呼吸？', false, 900);
+            showBtns([
+                { txt: '🛡️ 练拒绝小盾牌', fn: sceneB_want },
+                { txt: '🎈 深呼吸', fn: doBreath },
+                { txt: '🏠 返回主菜单', fn: goHome }
+            ]);
+        }
+    }
+
+    // ==================== 场景C：暴雨回不了家 ====================
+    function enterSceneC() {
+        currentScene = 'sceneC';
+        clearChoices();
+        aiSay('水都到小腿了，别人都有伞或者爸爸来接，你还在等。', false, 400);
+        aiSay('心里像有小蚂蚁在爬，又着急又有点害怕，对吧？', false, 900);
+        showBtns([
+            { txt: '⏳ 我家长还没来', fn: sceneC_wait },
+            { txt: '🏃 我想自己走', fn: sceneC_run },
+            { txt: '😰 我很害怕', fn: sceneC_scared }
+        ]);
+    }
+    function sceneC_wait() {
+        aiSay('那我们来做【安全小树洞】三件事：', false, 400);
+        aiSay('第一件：深呼吸三次', false, 800);
+        aiSay('第二件：找一个穿红马甲或制服的叔叔/阿姨', false, 1200);
+        aiSay('像小火车一样开过去："叔叔，我家长还没来，我能在这里等吗？"', false, 1600);
+        var tool = '<div class="tool-card"><div class="tool-title">🎒 安心小物件</div><div class="tool-body">摸一摸书包里的"安心小物件"。钥匙扣？小卡片？橡皮？<br>摸一摸它，就像我在陪着你。</div></div>';
+        aiSay(tool, true, 2000);
+        aiSay('站在干爽的地方等，不要踩深水，不要靠近电动车。', false, 2600);
+        setTimeout(function() {
+            awardBadge('🌧️', '等待小英雄', '暴雨中冷静等待，不冒险涉水');
+            aiSay('你在雨天里乖乖等待，就是小英雄！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 3200);
+    }
+    function sceneC_run() {
+        aiSay('等等！水里有你看不见的小坑，还有电动车溅起的水花。', false, 400);
+        aiSay('我们先找个干爽的地方，比如保安亭、商店门口，像小蘑菇一样躲起来。', false, 900);
+        aiSay('等大人来接，好吗？', false, 1400);
+        var tool = '<div class="tool-card"><div class="tool-title">🍄 小蘑菇躲雨法</div><div class="tool-body">找一个有屋檐的地方，背好书包，原地踏步暖暖身子。<br>像小蘑菇一样，缩起来，等雨停！</div></div>';
+        aiSay(tool, true, 1800);
+        setTimeout(function() {
+            awardBadge('🍄', '聪明小蘑菇', '知道找安全地方躲雨，不冒险');
+            aiSay('你愿意等，而不是乱跑，这很聪明！', false, 600);
+            showBtns([
+                { txt: '🏠 返回主菜单', fn: goHome },
+                { txt: '🎈 陪我深呼吸', fn: doBreath }
+            ]);
+        }, 2400);
+    }
+    function sceneC_scared() {
+        aiSay('害怕太正常了，这么大的雨，大人也会紧张呢。', false, 400);
+        aiSay('我们先深呼吸三次，把害怕吹出去。', false, 900);
+        aiSay('然后摸一摸书包里的安心小物件，就像我在陪着你。', false, 1400);
+        showBtns([
+            { txt: '🎈 好，深呼吸', fn: doBreath },
+            { txt: '⏳ 我想等家长', fn: sceneC_wait }
+        ]);
+    }
+    function handleSceneC(text, emo) {
+        if (['等','家长','妈妈','爸爸','接'].some(function(w){return text.indexOf(w)!==-1;})) { sceneC_wait(); }
+        else if (['走','跑','冲','自己回','淋'].some(function(w){return text.indexOf(w)!==-1;})) { sceneC_run(); }
+        else if (emo === 'scared' || ['怕','吓','慌'].some(function(w){return text.indexOf(w)!==-1;})) { sceneC_scared(); }
+        else {
+            aiSay('大雨天回不了家，心里像有小蚂蚁在爬，这很正常。', false, 400);
+            aiSay('你想先跟我深呼吸，还是我们先找一个安全的小树洞？', false, 900);
+            showBtns([
+                { txt: '🎈 深呼吸', fn: doBreath },
+                { txt: '🌳 安全小树洞', fn: sceneC_wait },
+                { txt: '🏠 返回主菜单', fn: goHome }
+            ]);
+        }
+    }
+
+    // ==================== 主页 ====================
+    function goHome() {
+        currentScene = 'home';
+        ventingCount = 0;
+        clearChoices();
+        aiSay('嗨！我是跳跳🐰，你的情绪急救小伙伴~', false, 300);
+        aiSay('你今天心里是不是有点堵堵的？没关系，我陪你~', false, 800);
+        aiSay('遇到下面这些情况，直接点按钮告诉我：', false, 1300);
+        showBtns([
+            { txt: '😤 有人弄坏我东西还说"开玩笑"', fn: enterSceneA },
+            { txt: '🍬 放学遇到陌生人给我糖', fn: enterSceneB },
+            { txt: '🌧️ 下大雨回不了家', fn: enterSceneC },
+            { txt: '🎈 陪我深呼吸', fn: doBreath }
+        ]);
+    }
+
+    // ==================== 事件绑定 ====================
+    $('sendBtn').onclick = function() { handleInput(userInput.value); };
+    userInput.onkeydown = function(e) { if (e.key === 'Enter') { e.preventDefault(); handleInput(userInput.value); } };
+
+    goHome();
+    showToast('✅ 情绪急救箱已启动');
+})();
+
+</script>
+</body>
+</html>
